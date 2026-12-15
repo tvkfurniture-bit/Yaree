@@ -1,0 +1,65 @@
+name: HIREME Frontend CI Tests
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'frontend/**'
+      - 'tests/frontend/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/frontend-test.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'frontend/**'
+      - 'tests/frontend/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/frontend-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-frontend:
+    name: Typecheck, Test, and Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install workspace dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Run strict TypeScript check
+        run: npm run typecheck
+
+      - name: Run frontend unit tests
+        run: npm run test:frontend
+
+      - name: Verify production Vite build (demo safe defaults)
+        env:
+          VITE_GAS_EXEC_URL: ${{ vars.VITE_GAS_EXEC_URL || '' }}
+          VITE_AUTH_MODE: ${{ vars.VITE_AUTH_MODE || 'email-otp' }}
+          VITE_APP_MODE: 'demo'
+          VITE_BASE_PATH: '/'
+        run: npm run build
