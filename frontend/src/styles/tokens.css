@@ -1,0 +1,54 @@
+:root {
+  /* Brand Palette */
+  --hm-primary: #38765A;
+  --hm-primary-dark: #2B5C46;
+  --hm-primary-soft: #E9F2ED;
+  --hm-accent-lime: #BCE374;
+
+  /* Surfaces & Backgrounds */
+  --hm-bg: #FAF9F6;
+  --hm-bg-secondary: #F0EDE5;
+  --hm-surface: #FFFFFF;
+  --hm-border: #E5E0D5;
+  --hm-border-strong: #D3CCBC;
+
+  /* Typography Colors (AA+ accessible contrast on #FAF9F6 and #FFFFFF) */
+  --hm-text: #242521;
+  --hm-text-muted: #555750;
+  --hm-text-soft: #6F7169;
+
+  /* Semantic Status */
+  --hm-success: #15803D;
+  --hm-success-bg: #DCFCE7;
+  --hm-warning: #B45309;
+  --hm-warning-bg: #FEF3C7;
+  --hm-error: #B91C1C;
+  --hm-error-bg: #FEE2E2;
+  --hm-info: #1D4ED8;
+  --hm-info-bg: #DBEAFE;
+
+  /* Radii */
+  --hm-radius-xs: 8px;
+  --hm-radius-sm: 12px;
+  --hm-radius-md: 16px;
+  --hm-radius-lg: 24px;
+  --hm-radius-pill: 9999px;
+
+  /* Soft Shadows */
+  --hm-shadow-xs: 0 1px 4px rgba(36, 37, 33, 0.04);
+  --hm-shadow-sm: 0 2px 12px rgba(36, 37, 33, 0.05);
+  --hm-shadow-md: 0 10px 28px rgba(36, 37, 33, 0.08);
+  --hm-shadow-lg: 0 20px 48px rgba(36, 37, 33, 0.14);
+
+  /* Typography */
+  --hm-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --hm-font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Layout & Spacing */
+  --hm-max-width: 1240px;
+  --hm-header-height: 72px;
+  --hm-mobile-nav-height: 68px;
+
+  /* Transitions */
+  --hm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
