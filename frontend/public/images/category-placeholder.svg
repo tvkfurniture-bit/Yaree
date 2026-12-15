@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240" role="img" aria-label="HIREME service category thumbnail">
+  <rect x="0" y="0" width="400" height="240" rx="20" fill="#F0EDE5" />
+  <circle cx="330" cy="48" r="64" fill="#E1ECE5" />
+  <circle cx="72" cy="196" r="56" fill="#E6E0D2" />
+  <rect x="156" y="72" width="88" height="88" rx="24" fill="#38765A" />
+  <path
+    d="M180 100v32M220 106v26M180 116h40"
+    stroke="#FAF9F6"
+    stroke-width="7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="none"
+  />
+  <circle cx="220" cy="96" r="5" fill="#BCE374" />
+  <text x="200" y="196" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="14" font-weight="700" fill="#242521">
+    HIREME Marketplace
+  </text>
+</svg>
