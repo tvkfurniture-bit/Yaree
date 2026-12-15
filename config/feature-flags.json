@@ -1,0 +1,73 @@
+{
+  "_notice": "Baseline HIREME feature flags. Authoritative runtime flags for live mode live in the backend FeatureFlags Google Sheet tab and are enforced server-side.",
+  "schemaVersion": "1.0.0",
+  "auth": {
+    "emailOtpEnabled": true,
+    "smsOtpEnabled": false,
+    "googleOAuthEnabled": false,
+    "requireAge18Confirmation": true,
+    "requireConsentAcceptance": true
+  },
+  "engines": {
+    "serviceMarketplaceP0": true,
+    "taskMarketplaceP0": true,
+    "businessWorkforceP1": true
+  },
+  "modules": {
+    "dynamicCategories": true,
+    "skillsDirectory": true,
+    "availabilityCalendar": true,
+    "quotationsAndApplications": true,
+    "bookingLifecycle": true,
+    "bookingScopedMessaging": true,
+    "publicProfilePages": true,
+    "qrCodeSharing": true,
+    "portfolioWorkEvidence": true,
+    "transactionLinkedReviews": true,
+    "earningsDashboard": true,
+    "disputeResolution": true,
+    "adminConsole": true
+  },
+  "integrations": {
+    "googleCalendarMeet": true,
+    "gmailNotifications": true,
+    "smsGateway": false,
+    "whatsappNotifications": false,
+    "livePaymentGateway": false
+  },
+  "geography": {
+    "nationalDigitalTrackEnabled": true,
+    "activePhysicalCities": [
+      "Kolkata"
+    ],
+    "candidateExpansionCities": [
+      "Bengaluru",
+      "Pune"
+    ]
+  },
+  "trustAndSafety": {
+    "granularVerificationTiers": true,
+    "physicalWorkCheckInOut": true,
+    "trustedContactSharing": true,
+    "workerProtectionCharter": true,
+    "dpdpPrivacyControls": true,
+    "hideSensitiveIdentityDocsPublicly": true
+  },
+  "monetizationControls": {
+    "freeWorkerRegistration": true,
+    "freeTaskDiscovery": true,
+    "featuredProfilesPaidPromotion": false,
+    "premiumWorkerTools": false,
+    "businessSubscriptions": false
+  },
+  "ui": {
+    "showDemoDataNotice": true,
+    "showMobileAppPromo": true,
+    "mobileAppStoreAvailable": false,
+    "supportedLocales": [
+      "en-IN",
+      "hi-IN",
+      "bn-IN"
+    ]
+  }
+}
