@@ -1,0 +1,37 @@
+{
+  "name": "hireme-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HIREME — Unified India-wide workforce and services marketplace (React/Vite frontend + Google Apps Script backend)",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm --workspace=frontend run dev",
+    "build": "npm --workspace=frontend run build",
+    "preview": "npm --workspace=frontend run preview",
+    "typecheck": "npm --workspace=frontend run typecheck",
+    "lint": "npm --workspace=frontend run lint",
+    "test:frontend": "npm --workspace=frontend run test",
+    "gas:status": "npx @google/clasp status --project backend/.clasp.json",
+    "gas:push": "npx @google/clasp push --project backend/.clasp.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OWNER/hireme.git"
+  },
+  "keywords": [
+    "hireme",
+    "workforce-marketplace",
+    "india",
+    "react",
+    "typescript",
+    "google-apps-script",
+    "google-sheets"
+  ]
+}
