@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AvailabilityBadge,
   DemoBadge,
@@ -36,6 +36,29 @@ export const PublicProfilePage: React.FC = () => {
 
   const worker =
     workers.find((w) => w.slug === selectedProfileSlug) || workers[0];
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || !worker) return;
+    const originalTitle = document.title;
+    document.title = `${worker.displayName} — ${worker.headline} | HIREME`;
+
+    let metaDesc = document.querySelector('meta[name="description"]');
+    const originalDesc = metaDesc ? metaDesc.getAttribute('content') : '';
+
+    if (!metaDesc) {
+      metaDesc = document.createElement('meta');
+      metaDesc.setAttribute('name', 'description');
+      document.head.appendChild(metaDesc);
+    }
+    metaDesc.setAttribute('content', `${worker.displayName} (${worker.city}): ${worker.bio}`);
+
+    return () => {
+      document.title = originalTitle;
+      if (metaDesc && originalDesc !== null) {
+        metaDesc.setAttribute('content', originalDesc || '');
+      }
+    };
+  }, [worker]);
 
   if (!worker) {
     return (
