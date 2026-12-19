@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ToastHost } from '../components/DemoNoticeBanner';
 import { BookingModal } from '../features/BookingModal';
 import { ServiceDetailModal } from '../features/ServiceDetailModal';
@@ -45,6 +45,12 @@ import type { AdminRoute } from '../types/domain';
 const AppContent: React.FC = () => {
   const { route, workspaceGroup, effectiveMode } = useAppStore();
   const { isAuthenticated, onboardingRequired } = useAuth();
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  }, [route]);
 
   const renderPublicView = () => {
     switch (route) {
