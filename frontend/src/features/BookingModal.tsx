@@ -7,6 +7,28 @@ import type { BookingRecord } from '../types/domain';
 import { formatInr, previewCommissionBreakdown } from '../utils/formatters';
 import { validateServiceBookingInput } from '../utils/validators';
 
+function getMinScheduledDateTimeLocal(): string {
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const hours = String(d.getHours()).padStart(2, '0');
+  const mins = String(d.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day}T${hours}:${mins}`;
+}
+
+function getDefaultScheduledDateTimeLocal(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  d.setHours(11, 0, 0, 0);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const hours = String(d.getHours()).padStart(2, '0');
+  const mins = String(d.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day}T${hours}:${mins}`;
+}
+
 export const BookingModal: React.FC = () => {
   const {
     effectiveMode,
@@ -25,7 +47,9 @@ export const BookingModal: React.FC = () => {
     service?.serviceMode === 'PHYSICAL' ? 'PHYSICAL' : 'REMOTE'
   );
   const [slotId, setSlotId] = useState<string>('');
-  const [scheduledStartLocal, setScheduledStartLocal] = useState<string>('2026-12-18T11:00');
+  const [scheduledStartLocal, setScheduledStartLocal] = useState<string>(() =>
+    getDefaultScheduledDateTimeLocal()
+  );
   const [locationSummary, setLocationSummary] = useState<string>(service?.city || 'Kolkata');
   const [notes, setNotes] = useState<string>('');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -239,6 +263,7 @@ export const BookingModal: React.FC = () => {
                 id="bk-datetime"
                 className="hm-input"
                 type="datetime-local"
+                min={getMinScheduledDateTimeLocal()}
                 value={scheduledStartLocal}
                 onChange={(e) => setScheduledStartLocal(e.target.value)}
               />
