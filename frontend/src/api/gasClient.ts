@@ -58,7 +58,7 @@ export interface GasCallOptions {
   overrideExecUrl?: string;
 }
 
-export async function callGasEndpoint<TData, TPayload = Record<string, unknown>>(
+export async function callGasEndpoint<TData, TPayload = unknown>(
   action: string,
   payload: TPayload,
   options: GasCallOptions = {}
