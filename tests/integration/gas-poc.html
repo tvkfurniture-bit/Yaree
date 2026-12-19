@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HIREME — GAS /exec Integration PoC Harness</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #FAF9F6;
+        color: #242521;
+        margin: 0;
+        padding: 20px;
+      }
+      .wrap {
+        max-width: 760px;
+        margin: 0 auto;
+        display: grid;
+        gap: 16px;
+      }
+      .card {
+        background: #FFFFFF;
+        border: 1px solid #E5E0D5;
+        border-radius: 16px;
+        padding: 18px;
+      }
+      h1, h2 { margin: 0 0 8px; }
+      label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 42px;
+        padding: 8px 12px;
+        border: 1px solid #D3CCBC;
+        border-radius: 10px;
+        margin-bottom: 10px;
+      }
+      button {
+        min-height: 42px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: none;
+        background: #38765A;
+        color: #FFFFFF;
+        font-weight: 600;
+        cursor: pointer;
+        margin-right: 8px;
+        margin-bottom: 6px;
+      }
+      button.secondary {
+        background: #F0EDE5;
+        color: #242521;
+        border: 1px solid #D3CCBC;
+      }
+      pre {
+        background: #242521;
+        color: #FAF9F6;
+        padding: 14px;
+        border-radius: 12px;
+        overflow-x: auto;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <h1>HIREME — GAS <code>/exec</code> Integration PoC</h1>
+        <p style="margin: 0 0 12px; color: #555750;">
+          Run these browser checks on desktop and mobile before switching <code>VITE_APP_MODE=live</code>.
+        </p>
+
+        <label for="execUrl">Deployed Google Apps Script Web App URL (<code>/exec</code>)</label>
+        <input
+          id="execUrl"
+          type="url"
+          placeholder="https://script.google.com/macros/s/.../exec"
+        />
+
+        <button type="button" onclick="runHealthGet()">1. Test GET Health</button>
+        <button type="button" onclick="runPostCategories()">2. Test POST Sheets Read (Categories)</button>
+      </div>
+
+      <div class="card">
+        <h2>3. Test Server-Verified Email OTP + Sheets Write</h2>
+        <label for="otpEmail">Test Email Address</label>
+        <input id="otpEmail" type="email" placeholder="you@example.com" />
+        <button type="button" onclick="requestOtpTest()">Send Real Email OTP</button>
+
+        <div style="margin-top: 12px;">
+          <label for="otpCode">6-Digit OTP Received in Email</label>
+          <input id="otpCode" type="text" maxlength="6" placeholder="000000" />
+          <button type="button" onclick="verifyOtpTest()">Verify OTP &amp; Create Session</button>
+          <button type="button" class="secondary" onclick="checkSessionTest()">Validate Authenticated Session</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2>Diagnostic Log</h2>
+          <button type="button" class="secondary" onclick="document.getElementById('log').textContent = 'Cleared.'">Clear</button>
+        </div>
+        <pre id="log">Ready. Enter your /exec URL and run Test 1.</pre>
+      </div>
+    </div>
+
+    <script>
+      let lastChallengeId = '';
+      let lastSessionToken = '';
+
+      function appendLog(title, data, ms) {
+        const el = document.getElementById('log');
+        const entry =
+          '[' + new Date().toISOString() + '] ' + title +
+          (ms !== undefined ? ' (' + ms + ' ms)' : '') +
+          '\n' + JSON.stringify(data, null, 2) + '\n\n';
+        el.textContent = entry + el.textContent;
+      }
+
+      function getExecUrl() {
+        const url = document.getElementById('execUrl').value.trim();
+        if (!url || !url.includes('/exec')) {
+          throw new Error('Enter a valid GAS Web App /exec URL.');
+        }
+        return url;
+      }
+
+      async function postGas(action, payload) {
+        const url = getExecUrl();
+        const t0 = performance.now();
+        const resp = await fetch(url, {
+          method: 'POST',
+          mode: 'cors',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: action,
+            requestId: 'POC_' + Date.now(),
+            sessionToken: lastSessionToken || undefined,
+            locale: 'en-IN',
+            payload: payload || {},
+          }),
+        });
+        const text = await resp.text();
+        const elapsed = Math.round(performance.now() - t0);
+        try {
+          return { elapsed, json: JSON.parse(text) };
+        } catch {
+          throw new Error(
+            'Non-JSON response (HTTP ' + resp.status + '). Check Web App access = Anyone. Snippet: ' + text.slice(0, 180)
+          );
+        }
+      }
+
+      async function runHealthGet() {
+        try {
+          const url = getExecUrl();
+          const t0 = performance.now();
+          const resp = await fetch(url + '?action=health', { method: 'GET', mode: 'cors', redirect: 'follow' });
+          const json = await resp.json();
+          appendLog('GET Health PASS', json, Math.round(performance.now() - t0));
+        } catch (err) {
+          appendLog('GET Health FAIL', { error: err.message });
+        }
+      }
+
+      async function runPostCategories() {
+        try {
+          const res = await postGas('api.v1.categories.list', {});
+          appendLog('POST Categories PASS', res.json, res.elapsed);
+        } catch (err) {
+          appendLog('POST Categories FAIL', { error: err.message });
+        }
+      }
+
+      async function requestOtpTest() {
+        try {
+          const email = document.getElementById('otpEmail').value.trim();
+          const res = await postGas('api.v1.auth.requestOtp', { identifier: email, channel: 'EMAIL' });
+          if (res.json && res.json.success && res.json.data) {
+            lastChallengeId = res.json.data.challengeId;
+          }
+          appendLog('POST Request OTP', res.json, res.elapsed);
+        } catch (err) {
+          appendLog('Request OTP FAIL', { error: err.message });
+        }
+      }
+
+      async function verifyOtpTest() {
+        try {
+          const email = document.getElementById('otpEmail').value.trim();
+          const otpCode = document.getElementById('otpCode').value.trim();
+          const res = await postGas('api.v1.auth.verifyOtp', {
+            challengeId: lastChallengeId,
+            identifier: email,
+            otpCode: otpCode,
+          });
+          if (res.json && res.json.success && res.json.data) {
+            lastSessionToken = res.json.data.sessionToken;
+          }
+          appendLog('POST Verify OTP', res.json, res.elapsed);
+        } catch (err) {
+          appendLog('Verify OTP FAIL', { error: err.message });
+        }
+      }
+
+      async function checkSessionTest() {
+        try {
+          const res = await postGas('api.v1.auth.session', {});
+          appendLog('POST Auth Session', res.json, res.elapsed);
+        } catch (err) {
+          appendLog('Auth Session FAIL', { error: err.message });
+        }
+      }
+    </script>
+  </body>
+</html>
