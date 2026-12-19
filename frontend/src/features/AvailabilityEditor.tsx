@@ -2,6 +2,23 @@ import React, { useState } from 'react';
 import { IconCalendar, IconClock, IconPlus } from '../components/Icons';
 import { useAppStore } from '../stores/appStore';
 
+function getTodayDateIso(): string {
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function getTomorrowDateIso(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function formatDayPill(dateIso: string): { weekday: string; dayNum: string } {
   const d = new Date(`${dateIso}T00:00:00`);
   if (Number.isNaN(d.getTime())) return { weekday: 'DAY', dayNum: '--' };
@@ -20,7 +37,7 @@ export const AvailabilityEditor: React.FC = () => {
     addAvailabilitySlot,
   } = useAppStore();
 
-  const [dateIso, setDateIso] = useState<string>('2026-12-21');
+  const [dateIso, setDateIso] = useState<string>(() => getTomorrowDateIso());
   const [startTime, setStartTime] = useState<string>('18:00');
   const [endTime, setEndTime] = useState<string>('21:00');
   const [recurrenceRule, setRecurrenceRule] = useState<'NONE' | 'DAILY' | 'WEEKLY'>('WEEKLY');
@@ -202,8 +219,10 @@ export const AvailabilityEditor: React.FC = () => {
               id="slot-date"
               className="hm-input"
               type="date"
+              min={getTodayDateIso()}
               value={dateIso}
               onChange={(e) => setDateIso(e.target.value)}
+              required
             />
           </div>
 
@@ -216,6 +235,7 @@ export const AvailabilityEditor: React.FC = () => {
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
+                required
               />
             </div>
             <div className="hm-field">
@@ -226,6 +246,7 @@ export const AvailabilityEditor: React.FC = () => {
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
+                required
               />
             </div>
           </div>
